@@ -40,6 +40,12 @@ function onParticleCount(e: Event) {
 function onDt(e: Event) {
   store.updateParam('dt', parseFloat((e.target as HTMLInputElement).value))
 }
+function onInteractionRadius(e: Event) {
+  store.interactionRadius = parseFloat((e.target as HTMLInputElement).value)
+}
+function onInteractionStrength(e: Event) {
+  store.interactionStrength = parseFloat((e.target as HTMLInputElement).value)
+}
 </script>
 
 <template>
@@ -157,6 +163,43 @@ function onDt(e: Event) {
           @input="onDt"
           class="w-full accent-blue-500 h-1.5"
         />
+      </div>
+    </div>
+
+    <!-- Mouse Interaction -->
+    <div class="space-y-3">
+      <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">鼠标交互</h3>
+
+      <div>
+        <label class="flex justify-between text-xs text-gray-400 mb-1">
+          <span>作用半径</span>
+          <span class="text-gray-300">{{ store.interactionRadius }}</span>
+        </label>
+        <input
+          type="range" min="20" max="200" step="5"
+          :value="store.interactionRadius"
+          @input="onInteractionRadius"
+          class="w-full accent-blue-500 h-1.5"
+        />
+      </div>
+
+      <div>
+        <label class="flex justify-between text-xs text-gray-400 mb-1">
+          <span>冲量强度</span>
+          <span class="text-gray-300">{{ store.interactionStrength }}</span>
+        </label>
+        <input
+          type="range" min="50" max="1000" step="10"
+          :value="store.interactionStrength"
+          @input="onInteractionStrength"
+          class="w-full accent-blue-500 h-1.5"
+        />
+        <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+          <span>弱</span>
+          <div class="flex-1 h-1.5 rounded mx-2 mt-0.5" style="background: linear-gradient(90deg, hsl(120,90%,55%), hsl(60,90%,55%), hsl(0,90%,55%))"></div>
+          <span>强</span>
+        </div>
+        <p class="text-xs text-gray-600 mt-0.5">点击施加向外冲量，拖拽可施加方向力</p>
       </div>
     </div>
 

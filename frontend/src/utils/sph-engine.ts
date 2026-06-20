@@ -89,7 +89,7 @@ export class SPHEngine {
   }
 
   initParticles(config: 'dam' | 'drop' | 'fountain' | 'wave', count?: number) {
-    const n = count ?? this.particles.length || 800
+    const n = count ?? (this.particles.length || 800)
     this.particles = []
 
     switch (config) {
@@ -312,8 +312,7 @@ export class SPHEngine {
     }
   }
 
-  applyImpulse(x: number, y: number, strength: number) {
-    const radius = 80
+  applyImpulse(x: number, y: number, strength: number, radius: number = 80) {
     for (const p of this.particles) {
       const dx = p.x - x
       const dy = p.y - y
@@ -322,6 +321,19 @@ export class SPHEngine {
         const factor = strength * (1 - dist / radius)
         p.vx += (dx / dist) * factor
         p.vy += (dy / dist) * factor
+      }
+    }
+  }
+
+  applyDirectedImpulse(x: number, y: number, vx: number, vy: number, radius: number = 80) {
+    for (const p of this.particles) {
+      const dx = p.x - x
+      const dy = p.y - y
+      const dist = Math.sqrt(dx * dx + dy * dy)
+      if (dist < radius) {
+        const factor = 1 - dist / radius
+        p.vx += vx * factor
+        p.vy += vy * factor
       }
     }
   }

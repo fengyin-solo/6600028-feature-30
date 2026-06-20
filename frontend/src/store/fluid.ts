@@ -7,6 +7,8 @@ export const useFluidStore = defineStore('fluid', {
     engine: null as SPHEngine | null,
     isRunning: false,
     particleCount: 800,
+    interactionRadius: 80,
+    interactionStrength: 300,
     currentPreset: PRESETS[0],
     params: { ...DEFAULT_PARAMS } as SimParams,
     fps: 0,
