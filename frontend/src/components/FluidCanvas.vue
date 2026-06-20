@@ -15,6 +15,7 @@ const dragStart = ref<{ x: number; y: number } | null>(null)
 const dragCurrent = ref<{ x: number; y: number } | null>(null)
 const ripples = ref<Array<{ x: number; y: number; radius: number; maxRadius: number; alpha: number }>>([])
 const pulsePhase = ref(0)
+const _mouseUpHandled = ref(false)
 
 function velocityToColor(speed: number): string {
   // Blue (slow) -> Green (medium) -> Red (fast)
@@ -324,6 +325,10 @@ function toCanvasCoords(e: MouseEvent) {
 
 function onClick(e: MouseEvent) {
   if (!store.engine) return
+  if (_mouseUpHandled.value) {
+    _mouseUpHandled.value = false
+    return
+  }
   if (isDragging.value) return
   const p = toCanvasCoords(e)
   if (!p) return
@@ -340,9 +345,11 @@ function onClick(e: MouseEvent) {
 function onMouseDown(e: MouseEvent) {
   const p = toCanvasCoords(e)
   if (!p) return
+  _mouseUpHandled.value = false
   isDragging.value = true
   dragStart.value = { ...p }
   dragCurrent.value = { ...p }
+  mousePos.value = { ...p }
 }
 
 function onMouseMove(e: MouseEvent) {
@@ -355,11 +362,13 @@ function onMouseMove(e: MouseEvent) {
 }
 
 function onMouseUp(e: MouseEvent) {
+  const p = toCanvasCoords(e)
+  if (p) mousePos.value = { ...p }
+
   if (!isDragging.value || !store.engine) {
     isDragging.value = false
     return
   }
-  const p = toCanvasCoords(e)
   if (!p || !dragStart.value) {
     isDragging.value = false
     dragStart.value = null
@@ -401,13 +410,22 @@ function onMouseUp(e: MouseEvent) {
     })
   }
 
+  _mouseUpHandled.value = true
   isDragging.value = false
   dragStart.value = null
   dragCurrent.value = null
 }
 
-function onMouseEnter() {
+function onMouseEnter(e: MouseEvent) {
   isMouseInside.value = true
+  const p = toCanvasCoords(e)
+  if (p) mousePos.value = p
+}
+
+function onMouseOver(e: MouseEvent) {
+  isMouseInside.value = true
+  const p = toCanvasCoords(e)
+  if (p) mousePos.value = p
 }
 
 function onMouseLeave() {
@@ -441,6 +459,7 @@ onUnmounted(() => {
       @mousemove="onMouseMove"
       @mouseup="onMouseUp"
       @mouseenter="onMouseEnter"
+      @mouseover="onMouseOver"
       @mouseleave="onMouseLeave"
     />
   </div>
